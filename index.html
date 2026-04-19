@@ -1,0 +1,230 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi CAT CPNS 2026 - Siap Pakai</title>
+    <style>
+        :root {
+            --bkn-blue: #003366;
+            --bkn-orange: #f39c12;
+            --bg-gray: #e9ecef;
+            --text-dark: #333;
+        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background: var(--bg-gray); color: var(--text-dark); }
+        
+        /* Header */
+        header { background: var(--bkn-blue); color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        #timer { font-size: 1.8em; font-weight: bold; background: #c0392b; padding: 5px 15px; border-radius: 5px; }
+
+        .wrapper { display: flex; padding: 20px; gap: 20px; max-width: 1400px; margin: auto; }
+
+        /* Area Soal */
+        .main-content { flex: 3; background: white; padding: 30px; border-radius: 10px; min-height: 500px; position: relative; }
+        .q-header { border-bottom: 2px solid var(--bg-gray); padding-bottom: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; }
+        .q-text { font-size: 1.2em; line-height: 1.6; margin-bottom: 25px; }
+        
+        .options { display: flex; flex-direction: column; gap: 12px; }
+        .option { padding: 15px; border: 1px solid #ddd; border-radius: 8px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; }
+        .option:hover { background: #f8f9fa; border-color: var(--bkn-blue); }
+        .option.selected { background: var(--bkn-orange); color: white; border-color: #d35400; font-weight: bold; }
+        .opt-letter { width: 30px; font-weight: bold; }
+
+        /* Sidebar Navigasi */
+        .sidebar { flex: 1; background: white; padding: 20px; border-radius: 10px; height: fit-content; }
+        .grid-nav { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 20px 0; max-height: 400px; overflow-y: auto; padding-right: 5px; }
+        .num-box { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border: 1px solid #ccc; cursor: pointer; border-radius: 4px; font-size: 0.9em; }
+        .num-box.active { background: #34495e; color: white; border-color: #34495e; }
+        .num-box.filled { background: var(--bkn-blue); color: white; border-color: var(--bkn-blue); }
+
+        /* Footer Buttons */
+        .nav-actions { margin-top: 40px; display: flex; justify-content: space-between; border-top: 1px solid #eee; padding-top: 20px; }
+        button { padding: 12px 25px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 1em; transition: 0.3s; }
+        .btn-prev { background: #95a5a6; color: white; }
+        .btn-next { background: #27ae60; color: white; }
+        .btn-finish { width: 100%; background: #c0392b; color: white; margin-top: 10px; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Loading & Score Overlay */
+        #overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.9); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 1000; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div id="overlay">
+    <h2 id="status-msg">Memuat Bank Soal Online...</h2>
+    <div id="score-result" class="hidden" style="text-align: center;">
+        <h1 style="color: var(--bkn-blue);">HASIL UJIAN SELESAI</h1>
+        <p id="final-score" style="font-size: 1.5em;"></p>
+        <button onclick="location.reload()" style="background: var(--bkn-blue); color: white;">Ulangi Simulasi</button>
+    </div>
+</div>
+
+<header>
+    <div>
+        <strong>CAT BKN SIMULATION 2026</strong><br>
+        <small>Sesuai Kisi-Kisi Kemenpan RB</small>
+    </div>
+    <div id="timer">100:00</div>
+</header>
+
+<div class="wrapper">
+    <div class="main-content">
+        <div class="q-header">
+            <span id="q-number" style="font-weight: bold; color: var(--bkn-blue);">Soal No. -</span>
+            <span id="q-category" style="font-style: italic; color: #7f8c8d;">Kategori: SKD</span>
+        </div>
+        
+        <div id="q-text" class="q-text">Mengambil data soal...</div>
+        
+        <div class="options" id="opt-list">
+            </div>
+
+        <div class="nav-actions">
+            <button class="btn-prev" id="prev-btn" onclick="nav(-1)">Kembali</button>
+            <button class="btn-next" id="next-btn" onclick="nav(1)">Lanjut</button>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <h4 style="margin-top: 0; text-align: center; color: var(--bkn-blue);">NAVIGASI SOAL</h4>
+        <div class="grid-nav" id="grid-nav"></div>
+        <hr>
+        <div style="font-size: 0.8em; margin-bottom: 15px;">
+            <span style="display:inline-block; width:12px; height:12px; background:var(--bkn-blue);"></span> Terjawab 
+            &nbsp; <span style="display:inline-block; width:12px; height:12px; border:1px solid #ccc;"></span> Belum
+        </div>
+        <button class="btn-finish" onclick="confirmFinish()">Selesai Ujian</button>
+    </div>
+</div>
+
+<script>
+    let questions = [];
+    let currentIdx = 0;
+    let answers = {};
+    let time = 100 * 60;
+
+    // URL Bank Soal Online
+    const API_URL = 'https://raw.githubusercontent.com/id-masta/bank-soal-cpns/master/soal-skd.json';
+
+    async function initApp() {
+        try {
+            const res = await fetch(API_URL);
+            if (!res.ok) throw new Error("Gagal mengambil data");
+            const data = await res.json();
+            
+            // Ambil 110 soal secara acak (Randomize)
+            questions = data.sort(() => 0.5 - Math.random()).slice(0, 110);
+            
+            document.getElementById('overlay').classList.add('hidden');
+            renderQuestion();
+            renderGrid();
+            startTimer();
+        } catch (err) {
+            document.getElementById('status-msg').innerHTML = `<span style="color:red">Gagal terhubung ke bank soal online.<br>Pastikan internet aktif.</span>`;
+        }
+    }
+
+    function renderQuestion() {
+        const q = questions[currentIdx];
+        document.getElementById('q-number').innerText = `Soal No. ${currentIdx + 1}`;
+        document.getElementById('q-text').innerText = q.soal || q.pertanyaan || "Teks soal tidak ditemukan.";
+        
+        // Menangani kategori jika ada di JSON (TWK/TIU/TKP)
+        document.getElementById('q-category').innerText = `Kategori: ${q.kategori || 'SKD Umum'}`;
+
+        const list = document.getElementById('opt-list');
+        list.innerHTML = '';
+        
+        // Mapping opsi (Asumsi properti di JSON adalah a, b, c, d, e)
+        const labels = ['a', 'b', 'c', 'd', 'e'];
+        labels.forEach((lab, i) => {
+            const optText = q[lab] || q.pilihan[i]; // Cek properti 'a' atau array 'pilihan'
+            const div = document.createElement('div');
+            div.className = `option ${answers[currentIdx] === lab ? 'selected' : ''}`;
+            div.innerHTML = `<span class="opt-letter">${lab.toUpperCase()}.</span> ${optText}`;
+            div.onclick = () => selectOpt(lab);
+            list.appendChild(div);
+        });
+
+        // Update button state
+        document.getElementById('prev-btn').disabled = (currentIdx === 0);
+        document.getElementById('next-btn').innerText = (currentIdx === questions.length - 1) ? "Selesai" : "Lanjut";
+    }
+
+    function renderGrid() {
+        const grid = document.getElementById('grid-nav');
+        grid.innerHTML = '';
+        questions.forEach((_, i) => {
+            const box = document.createElement('div');
+            box.className = `num-box ${currentIdx === i ? 'active' : ''} ${answers[i] ? 'filled' : ''}`;
+            box.innerText = i + 1;
+            box.onclick = () => { currentIdx = i; renderQuestion(); renderGrid(); };
+            grid.appendChild(box);
+        });
+    }
+
+    function selectOpt(val) {
+        answers[currentIdx] = val;
+        renderQuestion();
+        renderGrid();
+    }
+
+    function nav(dir) {
+        currentIdx += dir;
+        if (currentIdx >= questions.length) {
+            currentIdx = questions.length - 1;
+            confirmFinish();
+            return;
+        }
+        renderQuestion();
+        renderGrid();
+    }
+
+    function startTimer() {
+        const timerEl = document.getElementById('timer');
+        const count = setInterval(() => {
+            let m = Math.floor(time / 60);
+            let s = time % 60;
+            timerEl.innerText = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+            if (time <= 0) {
+                clearInterval(count);
+                finishTest();
+            }
+            time--;
+        }, 1000);
+    }
+
+    function confirmFinish() {
+        if(confirm("Apakah Anda yakin ingin menyelesaikan ujian sekarang?")) {
+            finishTest();
+        }
+    }
+
+    function finishTest() {
+        let score = 0;
+        questions.forEach((q, i) => {
+            // Cek kunci jawaban (asumsi properti di JSON bernama 'jawaban' atau 'kunci')
+            if (answers[i] === (q.jawaban || q.kunci)) {
+                score += 5; // Standar poin SKD (TIU/TWK)
+            }
+        });
+
+        document.getElementById('overlay').classList.remove('hidden');
+        document.getElementById('status-msg').classList.add('hidden');
+        const res = document.getElementById('score-result');
+        res.classList.remove('hidden');
+        document.getElementById('final-score').innerHTML = `
+            Terjawab: ${Object.keys(answers).length} / 110<br>
+            Estimasi Skor: <strong style="color:green; font-size:2em;">${score}</strong><br>
+            <small>*Poin TKP dihitung rata-rata karena butuh pembobotan khusus</small>
+        `;
+    }
+
+    window.onload = initApp;
+</script>
+
+</body>
+</html>
+
