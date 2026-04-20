@@ -3,234 +3,144 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aplikasi CAT CPNS 2026 - Online Ready</title>
+    <title>CAT CPNS 2026 - Versi Stabil</title>
     <style>
-        :root {
-            --bkn-blue: #003366;
-            --bkn-orange: #f39c12;
-            --bg-gray: #e9ecef;
-        }
-        body { font-family: 'Segoe UI', Tahoma, sans-serif; margin: 0; background: var(--bg-gray); }
-        
-        header { background: var(--bkn-blue); color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.2); position: sticky; top: 0; z-index: 100; }
-        #timer { font-size: 1.8em; font-weight: bold; background: #c0392b; padding: 5px 15px; border-radius: 5px; }
-
-        .wrapper { display: flex; padding: 20px; gap: 20px; max-width: 1400px; margin: auto; flex-wrap: wrap; }
-
-        .main-content { flex: 3; background: white; padding: 30px; border-radius: 10px; min-height: 500px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); min-width: 350px; }
-        .q-header { border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; }
-        .q-text { font-size: 1.2em; line-height: 1.6; margin-bottom: 25px; font-weight: 500; }
-        
-        .options { display: flex; flex-direction: column; gap: 12px; }
-        .option { padding: 15px; border: 1px solid #ddd; border-radius: 8px; cursor: pointer; transition: 0.2s; display: flex; align-items: center; }
-        .option:hover { background: #f8f9fa; border-color: var(--bkn-blue); }
+        :root { --bkn-blue: #003366; --bkn-orange: #f39c12; --bg: #e9ecef; }
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background: var(--bg); }
+        header { background: var(--bkn-blue); color: white; padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        #timer { font-size: 1.6em; font-weight: bold; background: #c0392b; padding: 5px 15px; border-radius: 5px; }
+        .wrapper { display: flex; padding: 20px; gap: 20px; max-width: 1200px; margin: auto; flex-wrap: wrap; }
+        .main-content { flex: 3; background: white; padding: 25px; border-radius: 10px; min-height: 450px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .sidebar { flex: 1; background: white; padding: 20px; border-radius: 10px; height: fit-content; min-width: 250px; }
+        .q-text { font-size: 1.2em; line-height: 1.6; margin-bottom: 20px; min-height: 100px; }
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option { padding: 12px; border: 1px solid #ddd; border-radius: 6px; cursor: pointer; transition: 0.2s; display: flex; }
+        .option:hover { background: #f1f3f5; }
         .option.selected { background: var(--bkn-orange); color: white; border-color: #d35400; font-weight: bold; }
-        .opt-letter { width: 30px; font-weight: bold; }
-
-        .sidebar { flex: 1; background: white; padding: 20px; border-radius: 10px; height: fit-content; min-width: 280px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        .grid-nav { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 20px 0; max-height: 350px; overflow-y: auto; padding-right: 5px; }
-        .num-box { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border: 1px solid #ccc; cursor: pointer; border-radius: 4px; font-size: 0.9em; }
-        .num-box.active { border: 2px solid var(--bkn-blue); font-weight: bold; transform: scale(1.05); }
-        .num-box.filled { background: var(--bkn-blue); color: white; border-color: var(--bkn-blue); }
-
-        .nav-actions { margin-top: 40px; display: flex; justify-content: space-between; border-top: 1px solid #eee; padding-top: 20px; }
-        button { padding: 12px 25px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 1em; transition: 0.3s; }
-        .btn-prev { background: #95a5a6; color: white; }
-        .btn-next { background: #27ae60; color: white; }
+        .grid-nav { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin: 15px 0; }
+        .num-box { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border: 1px solid #ccc; cursor: pointer; border-radius: 4px; font-size: 0.85em; }
+        .num-box.active { border: 2px solid var(--bkn-blue); font-weight: bold; }
+        .num-box.filled { background: var(--bkn-blue); color: white; }
+        .nav-actions { margin-top: 30px; display: flex; justify-content: space-between; padding-top: 20px; border-top: 1px solid #eee; }
+        button { padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
         .btn-finish { width: 100%; background: #c0392b; color: white; margin-top: 10px; }
-        button:disabled { opacity: 0.5; cursor: not-allowed; }
-
-        #overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.95); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 1000; text-align: center; }
+        #overlay { position: fixed; top:0; left:0; width:100%; height:100%; background:white; display:flex; align-items:center; justify-content:center; z-index:1000; text-align:center; }
         .hidden { display: none !important; }
     </style>
 </head>
 <body>
 
 <div id="overlay">
-    <div id="status-container">
-        <h2 id="status-msg">Menghubungkan ke Bank Soal Online...</h2>
-        <p>Mohon tunggu sebentar.</p>
+    <div id="result-screen" class="hidden">
+        <h1 style="color: var(--bkn-blue)">HASIL SIMULASI</h1>
+        <div id="score-text" style="font-size: 1.5em; margin: 20px 0;"></div>
+        <button onclick="location.reload()" style="background: var(--bkn-blue); color: white; padding: 15px 30px;">Ulangi Ujian</button>
     </div>
-    <div id="score-result" class="hidden">
-        <h1 style="color: var(--bkn-blue);">UJIAN SELESAI</h1>
-        <div id="final-score-box" style="margin: 20px 0; padding: 20px; background: #f8f9fa; border-radius: 10px;">
-            <p id="final-score" style="font-size: 1.5em;"></p>
-        </div>
-        <button onclick="location.reload()" style="background: var(--bkn-blue); color: white; padding: 15px 40px; font-size: 1.1em;">Ulangi Simulasi</button>
-    </div>
+    <div id="loading-text"><h2>Menyiapkan Soal...</h2></div>
 </div>
 
 <header>
-    <div>
-        <strong>CAT BKN SIMULASI 2026</strong><br>
-        <small id="q-category-display">Kategori: SKD</small>
-    </div>
+    <div><strong>CAT CPNS 2026</strong><br><small id="cat-label">Kategori: SKD</small></div>
     <div id="timer">100:00</div>
 </header>
 
 <div class="wrapper">
     <div class="main-content">
-        <div class="q-header">
-            <span id="q-number" style="font-weight: bold; color: var(--bkn-blue); font-size: 1.2em;">Soal No. -</span>
-            <span style="font-style: italic; color: #7f8c8d;">Pilih satu jawaban terbaik</span>
-        </div>
-        
-        <div id="q-text" class="q-text">Sedang memuat teks soal...</div>
-        
-        <div class="options" id="opt-list">
-            </div>
-
+        <div style="font-weight: bold; color: var(--bkn-blue); margin-bottom: 10px;" id="q-number">Soal No. -</div>
+        <div class="q-text" id="q-text">Memuat...</div>
+        <div class="options" id="opt-list"></div>
         <div class="nav-actions">
-            <button class="btn-prev" id="prev-btn" onclick="nav(-1)">Kembali</button>
-            <button class="btn-next" id="next-btn" onclick="nav(1)">Lanjut</button>
+            <button onclick="nav(-1)" style="background:#6c757d; color:white;">Kembali</button>
+            <button onclick="nav(1)" style="background:#28a745; color:white;">Lanjut</button>
         </div>
     </div>
-
     <div class="sidebar">
-        <h4 style="margin-top: 0; text-align: center; color: var(--bkn-blue);">NAVIGASI NOMOR</h4>
+        <center><strong>NAVIGASI SOAL</strong></center>
         <div class="grid-nav" id="grid-nav"></div>
-        <hr>
-        <button class="btn-finish" onclick="confirmFinish()">Selesai & Kirim</button>
+        <button class="btn-finish" onclick="finish()">Selesai Ujian</button>
     </div>
 </div>
 
 <script>
-    let questions = [];
-    let currentIdx = 0;
+    // BANK SOAL INTERNAL (Anda bisa menambah baris di sini)
+    const bankSoal = [
+        {"t": "Siapakah perumus Pancasila yang mengusulkan secara lisan pada tanggal 1 Juni 1945?", "a": "Moh. Yamin", "b": "Soepomo", "c": "Ir. Soekarno", "d": "Moh. Hatta", "e": "Agus Salim", "k": "c", "cat": "TWK"},
+        {"t": "Jika x = 5 dan y = 2, maka nilai dari 3x - 2y adalah...", "a": "10", "b": "11", "c": "12", "d": "13", "e": "14", "k": "b", "cat": "TIU"},
+        {"t": "Menghadapi rekan kerja yang sering mengeluh, sikap terbaik Anda adalah...", "a": "Ikut mengeluh", "b": "Menjauhinya", "c": "Mendengarkan seperlunya dan fokus kerja", "d": "Melaporkan ke atasan", "e": "Memarahinya", "k": "c", "cat": "TKP"},
+        {"t": "Ibukota negara Indonesia yang baru (IKN) terletak di provinsi...", "a": "Kalteng", "b": "Kalsel", "c": "Kaltara", "d": "Kaltim", "e": "Kalbar", "k": "d", "cat": "TWK"},
+        {"t": "Pedati : Kuda = Motor : ...", "a": "Bensin", "b": "Roda", "c": "Mesin", "d": "Setang", "e": "Knalpot", "k": "a", "cat": "TIU"}
+        // Tambahkan soal lain di sini dengan format yang sama
+    ];
+
+    let current = 0;
     let answers = {};
-    let time = 100 * 60;
+    let timeLeft = 100 * 60;
 
-    // URL Bank Soal menggunakan Proxy AllOrigins untuk menembus CORS
-    const TARGET_URL = 'https://raw.githubusercontent.com/id-masta/bank-soal-cpns/master/soal-skd.json';
-    const API_URL = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(TARGET_URL);
-
-    async function initApp() {
-        try {
-            const res = await fetch(API_URL);
-            if (!res.ok) throw new Error("Gagal mengambil data dari server");
-            const data = await res.json();
-            
-            // Mengambil 110 soal secara acak (atau sebanyak yang tersedia)
-            questions = data.sort(() => 0.5 - Math.random()).slice(0, 110);
-            
-            if (questions.length === 0) throw new Error("Data soal tidak ditemukan");
-
-            document.getElementById('overlay').classList.add('hidden');
-            renderQuestion();
-            renderGrid();
-            startTimer();
-        } catch (err) {
-            console.error(err);
-            document.getElementById('status-msg').innerHTML = `<span style="color:red">Gagal terhubung ke bank soal.<br><small>Pastikan internet aktif atau coba segarkan halaman.</small></span>`;
-        }
+    function init() {
+        document.getElementById('overlay').classList.add('hidden');
+        render();
+        startTimer();
     }
 
-    function renderQuestion() {
-        const q = questions[currentIdx];
+    function render() {
+        const q = bankSoal[current];
+        document.getElementById('q-number').innerText = `Soal No. ${current + 1}`;
+        document.getElementById('cat-label').innerText = `Kategori: ${q.cat}`;
+        document.getElementById('q-text').innerText = q.t;
         
-        // Deteksi teks soal (support berbagai format kolom JSON)
-        const teksSoal = q.soal || q.pertanyaan || q.text || "Teks soal tidak tersedia.";
-        
-        document.getElementById('q-number').innerText = `Soal No. ${currentIdx + 1}`;
-        document.getElementById('q-text').innerText = teksSoal;
-        document.getElementById('q-category-display').innerText = `Kategori: ${q.kategori || q.type || 'SKD Umum'}`;
-
         const list = document.getElementById('opt-list');
         list.innerHTML = '';
-        
-        const labels = ['a', 'b', 'c', 'd', 'e'];
-        labels.forEach((lab) => {
-            // Deteksi teks opsi (support huruf kecil/besar di JSON)
-            const optText = q[lab] || q[lab.toUpperCase()];
-            
-            if (optText) {
-                const div = document.createElement('div');
-                div.className = `option ${answers[currentIdx] === lab ? 'selected' : ''}`;
-                div.innerHTML = `<span class="opt-letter">${lab.toUpperCase()}.</span> ${optText}`;
-                div.onclick = () => selectOpt(lab);
-                list.appendChild(div);
-            }
+        ['a','b','c','d','e'].forEach(l => {
+            const div = document.createElement('div');
+            div.className = `option ${answers[current] === l ? 'selected' : ''}`;
+            div.innerHTML = `<b style="margin-right:10px">${l.toUpperCase()}.</b> ${q[l]}`;
+            div.onclick = () => { answers[current] = l; render(); renderGrid(); };
+            list.appendChild(div);
         });
-
-        document.getElementById('prev-btn').disabled = (currentIdx === 0);
-        document.getElementById('next-btn').innerText = (currentIdx === questions.length - 1) ? "Selesai" : "Lanjut";
+        renderGrid();
     }
 
     function renderGrid() {
         const grid = document.getElementById('grid-nav');
         grid.innerHTML = '';
-        questions.forEach((_, i) => {
+        bankSoal.forEach((_, i) => {
             const box = document.createElement('div');
-            box.className = `num-box ${currentIdx === i ? 'active' : ''} ${answers[i] ? 'filled' : ''}`;
+            box.className = `num-box ${current === i ? 'active' : ''} ${answers[i] ? 'filled' : ''}`;
             box.innerText = i + 1;
-            box.onclick = () => { currentIdx = i; renderQuestion(); renderGrid(); };
+            box.onclick = () => { current = i; render(); };
             grid.appendChild(box);
         });
     }
 
-    function selectOpt(val) {
-        answers[currentIdx] = val;
-        renderQuestion();
-        renderGrid();
-    }
-
-    function nav(dir) {
-        if (dir === 1 && currentIdx === questions.length - 1) {
-            confirmFinish();
-            return;
-        }
-        currentIdx += dir;
-        if (currentIdx < 0) currentIdx = 0;
-        if (currentIdx >= questions.length) currentIdx = questions.length - 1;
-        renderQuestion();
-        renderGrid();
+    function nav(d) {
+        current += d;
+        if(current < 0) current = 0;
+        if(current >= bankSoal.length) current = bankSoal.length - 1;
+        render();
     }
 
     function startTimer() {
-        const timerEl = document.getElementById('timer');
-        const interval = setInterval(() => {
-            let m = Math.floor(time / 60);
-            let s = time % 60;
-            timerEl.innerText = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
-            if (time <= 0) {
-                clearInterval(interval);
-                finishTest();
-            }
-            time--;
+        const el = document.getElementById('timer');
+        const itv = setInterval(() => {
+            let m = Math.floor(timeLeft / 60), s = timeLeft % 60;
+            el.innerText = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+            if(timeLeft <= 0) { clearInterval(itv); finish(); }
+            timeLeft--;
         }, 1000);
     }
 
-    function confirmFinish() {
-        if (confirm("Ujian akan diakhiri dan hasil akan dihitung. Lanjutkan?")) {
-            finishTest();
-        }
-    }
-
-    function finishTest() {
-        let totalBenar = 0;
-        questions.forEach((q, i) => {
-            // Ambil kunci jawaban (support berbagai format kolom)
-            const kunci = (q.jawaban || q.kunci || q.answer || "").toLowerCase();
-            if (answers[i] === kunci) {
-                totalBenar++;
-            }
-        });
-
-        const skor = totalBenar * 5; // Asumsi skor standar
-
+    function finish() {
+        if(!confirm("Selesaikan ujian?")) return;
+        let score = 0;
+        bankSoal.forEach((q, i) => { if(answers[i] === q.k) score += 5; });
         document.getElementById('overlay').classList.remove('hidden');
-        document.getElementById('status-container').classList.add('hidden');
-        document.getElementById('score-result').classList.remove('hidden');
-        
-        document.getElementById('final-score').innerHTML = `
-            Terjawab: ${Object.keys(answers).length} / ${questions.length}<br>
-            Benar: ${totalBenar}<br>
-            <span style="font-size: 1.5em; color: #27ae60; font-weight: bold;">SKOR AKHIR: ${skor}</span>
-        `;
+        document.getElementById('loading-text').classList.add('hidden');
+        const rs = document.getElementById('result-screen');
+        rs.classList.remove('hidden');
+        document.getElementById('score-text').innerHTML = `Terjawab: ${Object.keys(answers).length} / ${bankSoal.length}<br><b>Skor: ${score}</b>`;
     }
 
-    window.onload = initApp;
+    window.onload = init;
 </script>
-
 </body>
 </html>
