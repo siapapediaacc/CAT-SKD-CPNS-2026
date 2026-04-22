@@ -1,0 +1,2430 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi CAT SKD CPNS 2026</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 24px;
+        }
+
+        .title-section h1 {
+            color: #1e3c72;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .title-section p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .timer-section {
+            background: #1e3c72;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .timer-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .timer-value {
+            font-size: 28px;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+        }
+
+        .timer-warning {
+            background: #e74c3c;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Info Bar */
+        .info-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .info-item .label {
+            color: #666;
+        }
+
+        .info-item .value {
+            font-weight: bold;
+            color: #1e3c72;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Question Section */
+        .question-section {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .question-number {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1e3c72;
+        }
+
+        .question-type {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .question-text {
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 25px;
+            color: #333;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .option:hover {
+            border-color: #2a5298;
+            background: #f5f9ff;
+        }
+
+        .option.selected {
+            border-color: #2a5298;
+            background: #e3f2fd;
+        }
+
+        .option-letter {
+            width: 35px;
+            height: 35px;
+            background: #f0f0f0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+            flex-shrink: 0;
+            color: #666;
+        }
+
+        .option.selected .option-letter {
+            background: #2a5298;
+            color: white;
+        }
+
+        .option-text {
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        /* Navigation Buttons */
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+        }
+
+        .nav-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-prev {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .btn-prev:hover:not(:disabled) {
+            background: #e0e0e0;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #2a5298 0%, #1e3c72 100%);
+            color: white;
+        }
+
+        .btn-next:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(42, 82, 152, 0.4);
+        }
+
+        .btn-finish {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+        }
+
+        .btn-finish:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(231, 76, 60, 0.4);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .question-palette {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .palette-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #1e3c72;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+            font-size: 12px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .legend-box {
+            width: 15px;
+            height: 15px;
+            border-radius: 3px;
+        }
+
+        .legend-box.answered { background: #2a5298; }
+        .legend-box.current { background: #ff6b35; }
+        .legend-box.unanswered { background: #e0e0e0; }
+
+        .question-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+
+        .question-btn {
+            aspect-ratio: 1;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .question-btn:hover {
+            border-color: #2a5298;
+            transform: scale(1.05);
+        }
+
+        .question-btn.answered {
+            background: #2a5298;
+            color: white;
+            border-color: #2a5298;
+        }
+
+        .question-btn.current {
+            background: #ff6b35;
+            color: white;
+            border-color: #ff6b35;
+            animation: pulse 2s infinite;
+        }
+
+        .question-btn.marked {
+            position: relative;
+        }
+
+        .question-btn.marked::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            width: 6px;
+            height: 6px;
+            background: #e74c3c;
+            border-radius: 50%;
+        }
+
+        /* Progress Section */
+        .progress-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .progress-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #1e3c72;
+            margin-bottom: 15px;
+        }
+
+        .progress-item {
+            margin-bottom: 15px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2a5298, #1e3c72);
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+
+        .progress-fill.twk { background: linear-gradient(90deg, #e74c3c, #c0392b); }
+        .progress-fill.tiu { background: linear-gradient(90deg, #f39c12, #e67e22); }
+        .progress-fill.tkp { background: linear-gradient(90deg, #27ae60, #229954); }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            color: #1e3c72;
+            margin-bottom: 15px;
+        }
+
+        .modal-text {
+            color: #666;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .modal-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .modal-btn.primary {
+            background: #2a5298;
+            color: white;
+        }
+
+        .modal-btn.secondary {
+            background: #e0e0e0;
+            color: #666;
+        }
+
+        .modal-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        /* Start Screen */
+        .start-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .start-content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .start-logo {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 40px;
+            font-weight: bold;
+        }
+
+        .start-title {
+            font-size: 28px;
+            color: #1e3c72;
+            margin-bottom: 10px;
+        }
+
+        .start-subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .exam-info {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .exam-info h3 {
+            color: #1e3c72;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .exam-info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .exam-info-item:last-child {
+            border-bottom: none;
+        }
+
+        .exam-info-label {
+            color: #666;
+        }
+
+        .exam-info-value {
+            font-weight: bold;
+            color: #1e3c72;
+        }
+
+        .start-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(39, 174, 96, 0.4);
+        }
+
+        /* Result Screen */
+        .result-screen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #f5f5f5;
+            z-index: 1500;
+            overflow-y: auto;
+        }
+
+        .result-content {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .result-header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .result-status {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .result-title {
+            font-size: 24px;
+            color: #1e3c72;
+            margin-bottom: 5px;
+        }
+
+        .result-subtitle {
+            color: #666;
+        }
+
+        .score-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .score-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .score-card.passed {
+            border-top: 4px solid #27ae60;
+        }
+
+        .score-card.failed {
+            border-top: 4px solid #e74c3c;
+        }
+
+        .score-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .score-value {
+            font-size: 36px;
+            font-weight: bold;
+            color: #1e3c72;
+            margin-bottom: 5px;
+        }
+
+        .score-target {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .score-status {
+            margin-top: 10px;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .score-status.pass {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .score-status.fail {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .result-details {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .detail-title {
+            font-size: 18px;
+            color: #1e3c72;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .restart-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #2a5298 0%, #1e3c72 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(42, 82, 152, 0.4);
+        }
+
+        /* Mark Button */
+        .mark-section {
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .mark-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 15px;
+            border: 2px solid #f39c12;
+            background: white;
+            color: #f39c12;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .mark-btn:hover, .mark-btn.active {
+            background: #f39c12;
+            color: white;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container {
+                padding: 10px;
+            }
+
+            .question-section {
+                padding: 20px;
+            }
+
+            .question-grid {
+                grid-template-columns: repeat(5, 1fr);
+                gap: 5px;
+            }
+
+            .question-btn {
+                font-size: 12px;
+            }
+
+            .timer-value {
+                font-size: 20px;
+            }
+
+            .navigation {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .nav-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Start Screen -->
+    <div class="start-screen" id="startScreen">
+        <div class="start-content">
+            <div class="start-logo">CAT</div>
+            <h1 class="start-title">Simulasi SKD CPNS 2026</h1>
+            <p class="start-subtitle">Computer Assisted Test - Kemenpan RB</p>
+            
+            <div class="exam-info">
+                <h3>Ketentuan Ujian</h3>
+                <div class="exam-info-item">
+                    <span class="exam-info-label">Tes Wawasan Kebangsaan (TWK)</span>
+                    <span class="exam-info-value">30 Soal | PG 65</span>
+                </div>
+                <div class="exam-info-item">
+                    <span class="exam-info-label">Tes Intelegensia Umum (TIU)</span>
+                    <span class="exam-info-value">35 Soal | PG 80</span>
+                </div>
+                <div class="exam-info-item">
+                    <span class="exam-info-label">Tes Karakteristik Pribadi (TKP)</span>
+                    <span class="exam-info-value">45 Soal | PG 166</span>
+                </div>
+                <div class="exam-info-item">
+                    <span class="exam-info-label">Total Soal</span>
+                    <span class="exam-info-value">110 Soal</span>
+                </div>
+                <div class="exam-info-item">
+                    <span class="exam-info-label">Waktu Pengerjaan</span>
+                    <span class="exam-info-value">100 Menit</span>
+                </div>
+            </div>
+
+            <button class="start-btn" onclick="startExam()">Mulai Simulasi</button>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="container" id="mainApp" style="display: none;">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-top">
+                <div class="logo-section">
+                    <div class="logo">CAT</div>
+                    <div class="title-section">
+                        <h1>SKD CPNS 2026</h1>
+                        <p>Seleksi Kompetensi Dasar - Kemenpan RB</p>
+                    </div>
+                </div>
+                <div class="timer-section" id="timerSection">
+                    <div class="timer-label">Sisa Waktu</div>
+                    <div class="timer-value" id="timer">100:00</div>
+                </div>
+            </div>
+            <div class="info-bar">
+                <div class="info-item">
+                    <span class="label">Soal No:</span>
+                    <span class="value" id="currentNum">1</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Jenis:</span>
+                    <span class="value" id="currentType">TWK</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Terjawab:</span>
+                    <span class="value" id="answeredCount">0/110</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Belum Terjawab:</span>
+                    <span class="value" id="unansweredCount">110</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Question Section -->
+            <div class="question-section">
+                <div class="question-header">
+                    <div class="question-number">Soal No. <span id="questionNum">1</span></div>
+                    <div class="question-type" id="questionType">TWK</div>
+                </div>
+                
+                <div class="question-text" id="questionText">
+                    Memuat soal...
+                </div>
+
+                <div class="options" id="options">
+                    <!-- Options will be generated by JS -->
+                </div>
+
+                <div class="mark-section">
+                    <button class="mark-btn" id="markBtn" onclick="toggleMark()">
+                        <span>⚑</span>
+                        <span>Tandai Soal (Ragu-ragu)</span>
+                    </button>
+                </div>
+
+                <div class="navigation">
+                    <button class="nav-btn btn-prev" id="prevBtn" onclick="prevQuestion()">
+                        ← Soal Sebelumnya
+                    </button>
+                    <button class="nav-btn btn-next" id="nextBtn" onclick="nextQuestion()">
+                        Soal Berikutnya →
+                    </button>
+                    <button class="nav-btn btn-finish" onclick="finishExam()">
+                        Selesai
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <!-- Question Palette -->
+                <div class="question-palette">
+                    <div class="palette-title">
+                        📋 Navigasi Soal
+                    </div>
+                    <div class="legend">
+                        <div class="legend-item">
+                            <div class="legend-box answered"></div>
+                            <span>Terjawab</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-box current"></div>
+                            <span>Aktif</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-box unanswered"></div>
+                            <span>Belum</span>
+                        </div>
+                    </div>
+                    <div class="question-grid" id="questionGrid">
+                        <!-- Generated by JS -->
+                    </div>
+                </div>
+
+                <!-- Progress -->
+                <div class="progress-section">
+                    <div class="progress-title">Progres Pengerjaan</div>
+                    
+                    <div class="progress-item">
+                        <div class="progress-label">
+                            <span>TWK (30 Soal)</span>
+                            <span id="twkProgress">0/30</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill twk" id="twkBar" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="progress-item">
+                        <div class="progress-label">
+                            <span>TIU (35 Soal)</span>
+                            <span id="tiuProgress">0/35</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill tiu" id="tiuBar" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="progress-item">
+                        <div class="progress-label">
+                            <span>TKP (45 Soal)</span>
+                            <span id="tkpProgress">0/45</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill tkp" id="tkpBar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Finish Modal -->
+    <div class="modal-overlay" id="finishModal">
+        <div class="modal">
+            <div class="modal-icon">⚠️</div>
+            <h2 class="modal-title">Konfirmasi Pengumpulan</h2>
+            <p class="modal-text">
+                Apakah Anda yakin ingin mengumpulkan jawaban?<br><br>
+                <strong>Soal terjawab:</strong> <span id="modalAnswered">0</span> dari 110<br>
+                <strong>Soal belum terjawab:</strong> <span id="modalUnanswered">110</span><br><br>
+                Pastikan semua soal telah dijawab sebelum mengumpulkan!
+            </p>
+            <div class="modal-buttons">
+                <button class="modal-btn secondary" onclick="closeModal()">Kembali</button>
+                <button class="modal-btn primary" onclick="confirmFinish()">Ya, Kumpulkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Result Screen -->
+    <div class="result-screen" id="resultScreen">
+        <div class="result-content">
+            <div class="result-header">
+                <div class="result-status" id="resultStatus">📊</div>
+                <h2 class="result-title" id="resultTitle">Hasil Simulasi SKD</h2>
+                <p class="result-subtitle" id="resultSubtitle">Berikut adalah ringkasan hasil pengerjaan Anda</p>
+            </div>
+
+            <div class="score-cards" id="scoreCards">
+                <!-- Generated by JS -->
+            </div>
+
+            <div class="result-details">
+                <h3 class="detail-title">Detail Pengerjaan</h3>
+                <div id="resultDetails">
+                    <!-- Generated by JS -->
+                </div>
+            </div>
+
+            <button class="restart-btn" onclick="restartExam()">Coba Lagi</button>
+        </div>
+    </div>
+
+    <script>
+        // Data Soal SKD CPNS 2026
+        const questions = [];
+
+        // TWK - 30 Soal (Tes Wawasan Kebangsaan)
+        const twkQuestions = [
+            {
+                type: 'TWK',
+                text: 'Dasar negara Indonesia yang resmi digunakan sejak proklamasi kemerdekaan 17 Agustus 1945 adalah...',
+                options: ['UUD 1945', 'Pancasila', 'Bhinneka Tunggal Ika', 'NKRI'],
+                correct: 1,
+                weight: 5
+            },
+            {
+                type: 'TWK',
+                text: 'Siapa yang pertama kali mencetuskan istilah "Pancasila" sebagai dasar negara Indonesia?',
+                options: ['Ir. Soekarno', 'Moh. Hatta', 'Muh. Yamin', 'Sutan Sjahrir'],
+                correct: 0,
+                weight: 5
+            },
+            {
+                type: 'TWK',
+                text: 'UUD 1945 telah mengalami beberapa kali perubahan (amandemen). Perubahan UUD 1945 yang terakhir dilakukan pada tahun...',
+                options: ['1999', '2000', '2001', '2002'],
+                correct: 3,
+                weight: 5
+            },
+            {
+                type: 'TWK',
+                text: 'Berdasarkan UUD 1945, Presiden dan Wakil Presiden dipilih secara langsung oleh rakyat untuk masa jabatan selama...',
+                options: ['4 tahun', '5 tahun', '6 tahun', '7 tahun'],
+                correct: 1,
+                weight: 5
+            },
+            {
+                type: 'TWK',
+                text: 'Lambang negara Garuda Pancasila memiliki jumlah bulu sayap sebanyak...',
+                options: ['15 buah', '17 buah', '19 buah', '45 buah'],
+                correct: 1,
+                weight: 5
+            },
+            {
+                type: 'TWK',
+                text: 'Semboyan Bhinneka Tunggal Ika berasal dari kitab...',
+                options: ['Mahabharata', 'Ramayana', 'Sutasoma', 'Arjuna Wiwaha'],
+                correct: 2,
+                weight: 5
+            },
+            {
+                type: 'TWK',
+                text: 'Konsep ketahanan nasional Indonesia didasarkan pada aspek pertahanan yang bersifat...',
+                options: ['Militer semata', 'Total dan Semesta', 'Ofensif', 'Defensif semata'],
+                correct: 1,
+                weight: 5
+            },
+            {
+                type: 'TWK',
+                text: 'Lembaga tertinggi negara menurut UUD 1945 yang berwenang mengubah dan menetapkan UUD adalah...',
+                options: ['MPR', 'DPR', 'Presiden', 'Mahkamah Konstitusi'],
+                correct: 0,
+                weight: 5
+            },
+            {
+                type: 'TWK',
+                text: 'Sila pertama Pancasila "Ketuhanan Yang Maha Esa" tercermin dalam kehidupan berbangsa dan bernegara berupa...',
+                options: ['Mengutamakan musyawarah', 'Menghormati kebebasan beragama', 'Mengutamakan keadilan sosial', 'Menjunjung tinggi harkat manusia'],
+                correct: 1,
+                weight: 5
+            },
+            {
+                type: 'TWK',
+                text: 'Hari Lahir Pancasila diperingati setiap tanggal...',
+                options: ['17 Agustus', '1 Juni', '18 Agustus', '1 Oktober'],
+                correct: 1,
+                weight: 5
+            },
+            {
+                type: 'TWK',
+                text: 'Menurut UUD 1945 Pasal 1 Ayat 3, Indonesia adalah negara berbentuk...',
+                options: ['Kerajaan', 'Republik', 'Federasi', 'Uni'],
+                correct: 1,
+                weight: 5
+            },
+            {
+                type: 'TWK',
+                text: 'Kewenangan Mahkamah Konstitusi (MK) tidak meliputi...',
+                options: ['Menguji UU terhadap UUD', 'Memutus sengketa hasil pemilu', 'Membubarkan partai politik', 'Menyelesaikan konflik antar lembaga negara'],
+                correct: 2,
+                weight: 5
+            },
+            {
+                type: 'TWK',
+                text: 'Pembukaan UUD 1945 terdiri dari...',
+                options: ['3 alinea', '4 alinea', '5 alinea', '6 alinea'],
+                correct: 1,
+                weight: 5
+            },
+            {
+                type: 'TWK',
+                text: 'Sistem ekonomi yang dianut Indonesia menurut UUD 1945 Pasal 33 adalah...',
+                options: ['Ekonomi liberal', 'Ekonomi terpimpin', 'Ekonomi kerakyatan', 'Ekonomi kapitalis'],
+                correct: 2,
+                weight: 5
+            },
+            {
+                type: 'TWK',
+                text: 'Makna "Persatuan Indonesia" dalam sila ketiga Pancasila adalah...',
+                options: ['Menghapus perbedaan antar daerah', 'Menghargai keberagaman dalam kesatuan', 'Memaksa keseragaman budaya', 'Membentuk negara federal'],
+                correct: 1,
+                weight: 5
+            },
+            {
+                type: 'TWK',
+                text: 'Peristiwa Rengasdengklok terjadi pada tanggal...',
+                options: ['16 Agustus 1945', '17 Agustus 1945', '18 Agustus 1945', '19 Agustus 1945'],
+                correct: 0,
+                weight: 5
+            },
+            {
+                type: 'TWK',
+                text: 'Komisi Yudisial (KY) merupakan lembaga negara yang berwenang mengusulkan pengangkatan hakim agung dan mempunyai wewenang...',
+                options: ['Membuat UU', 'Mengawasi perilaku hakim', 'Menjalankan pemerintahan', 'Memimpin TNI'],
+                correct: 1,
+                weight: 5
+            },
+            {
+                type: 'TWK',
+                text: 'Tujuan negara Indonesia sebagaimana tercantum dalam Pembukaan UUD 1945 alinea ke-4 adalah melindungi segenap...',
+                options: ['Harta kekayaan bangsa', 'Bangsa Indonesia dan seluruh tumpah darah Indonesia', 'Kekuasaan presiden', 'Wilayah perbatasan'],
+                correct: 1,
+                weight: 5
+            },
+            {
+                type: 'TWK',
+                text: 'Badan Pemeriksa Keuangan (BPK) merupakan lembaga negara yang berwenang memeriksa...',
+                options: ['Pengelolaan dan tanggung jawab keuangan negara', 'Kinerja presiden', 'Kinerja DPR', 'Proses pemilihan umum'],
+                correct: 0,
+                weight: 5
+            },
+            {
+                type: 'TWK',
+                text: 'Dewan Perwakilan Daerah (DPD) merupakan lembaga negara yang anggotanya dipilih melalui...',
+                options: ['Pemilihan langsung oleh rakyat', 'Penunjukan oleh presiden', 'Pemilihan oleh DPR', 'Pemilihan oleh MPR'],
+                correct: 0,
+                weight: 5
+            },
+            {
+                type: 'TWK',
+                text: 'Kebijakan luar negeri Indonesia yang bebas aktif berarti...',
+                options: ['Tidak memihak kepada blok mana pun dan aktif dalam perdamaian dunia', 'Memihak blok Barat', 'Memihak blok Timur', 'Pasif dalam politik internasional'],
+                correct: 0,
+                weight: 5
+            },
+            {
+                type: 'TWK',
+                text: 'Peristiwa pengibaran bendera merah putih di Hotel Yamato (sekarang Hotel Majapahit) terjadi di kota...',
+                options: ['Jakarta', 'Surabaya', 'Bandung', 'Semarang'],
+                correct: 1,
+                weight: 5
+            },
+            {
+                type: 'TWK',
+                text: 'Konferensi Asia Afrika tahun 1955 di Bandung menghasilkan Dasasila Bandung yang terdiri dari...',
+                options: ['8 butir', '9 butir', '10 butir', '11 butir'],
+                correct: 2,
+                weight: 5
+            },
+            {
+                type: 'TWK',
+                text: 'Warga negara Indonesia yang bertugas sebagai pelindung masyarakat Indonesia di luar negeri adalah...',
+                options: ['Duta Besar', 'Konsul', 'Atase', 'Diplomat'],
+                correct: 0,
+                weight: 5
+            },
+            {
+                type: 'TWK',
+                text: 'Sumpah Pemuda tahun 1928 menegaskan kecintaan pemuda Indonesia terhadap...',
+                options: ['Tanah air, bangsa, dan bahasa', 'Agama dan keluarga', 'Pendidikan dan ekonomi', 'Politik dan militer'],
+                correct: 0,
+                weight: 5
+            },
+            {
+                type: 'TWK',
+                text: 'Politik luar negeri Indonesia yang tidak memihak kepada salah satu blok militer disebut...',
+                options: ['Isolasionisme', 'Non-blok', 'Intervensi', 'Kolonialisme'],
+                correct: 1,
+                weight: 5
+            },
+            {
+                type: 'TWK',
+                text: 'Negara Republik Indonesia pertama kali diakui kedaulatannya oleh negara...',
+                options: ['Amerika Serikat', 'Inggris', 'Mesir', 'India'],
+                correct: 3,
+                weight: 5
+            },
+            {
+                type: 'TWK',
+                text: 'Tugas utama Tentara Nasional Indonesia (TNI) menurut UUD 1945 adalah...',
+                options: ['Mempertahankan keamanan negara', 'Mengatur lalu lintas', 'Menangani bencana alam', 'Membantu pembangunan'],
+                correct: 0,
+                weight: 5
+            },
+            {
+                type: 'TWK',
+                text: 'Ketua Majelis Permusyawaratan Rakyat (MPR) periode 2024-2029 adalah...',
+                options: ['Bambang Soesatyo', 'Ahmad Muzani', 'Zulkifli Hasan', 'La Nyalla Mattalitti'],
+                correct: 1,
+                weight: 5
+            },
+            {
+                type: 'TWK',
+                text: 'Pasal 28A UUD 1945 mengatur tentang hak asasi manusia berupa...',
+                options: ['Hak untuk hidup', 'Hak atas pengakuan, jaminan, perlindungan hukum', 'Hak memeluk agama', 'Hak berkumpul'],
+                correct: 1,
+                weight: 5
+            }
+        ];
+
+        // TIU - 35 Soal (Tes Intelegensia Umum)
+        const tiuQuestions = [
+            {
+                type: 'TIU',
+                text: 'Jika 8 pekerja dapat menyelesaikan sebuah proyek dalam 15 hari, berapa hari yang diperlukan 12 pekerja untuk menyelesaikan proyek yang sama?',
+                options: ['8 hari', '10 hari', '12 hari', '16 hari'],
+                correct: 1,
+                weight: 5
+            },
+            {
+                type: 'TIU',
+                text: 'Deret angka: 2, 5, 10, 17, 26, ...<br>Berikutnya adalah?',
+                options: ['35', '37', '39', '41'],
+                correct: 1,
+                weight: 5
+            },
+            {
+                type: 'TIU',
+                text: 'Semua mahasiswa pandai berhitung. Andi adalah mahasiswa. Kesimpulan yang tepat adalah...',
+                options: ['Andi pandai berhitung', 'Andi tidak pandai berhitung', 'Yang pandai berhitung adalah mahasiswa', 'Semua yang pandai berhitung adalah Andi'],
+                correct: 0,
+                weight: 5
+            },
+            {
+                type: 'TIU',
+                text: 'Lawan kata dari "KONSISTEN" adalah...',
+                options: ['Tetap', 'Berubah-ubah', 'Stabil', 'Konstan'],
+                correct: 1,
+                weight: 5
+            },
+            {
+                type: 'TIU',
+                text: 'Jika A = 1, B = 2, C = 3, dst. Nilai dari kata "CAT" adalah...',
+                options: ['24', '25', '26', '27'],
+                correct: 0,
+                weight: 5
+            },
+            {
+                type: 'TIU',
+                text: 'Sebuah mobil menempuh jarak 240 km dalam 3 jam. Berapa kecepatan rata-rata mobil tersebut?',
+                options: ['60 km/jam', '70 km/jam', '80 km/jam', '90 km/jam'],
+                correct: 2,
+                weight: 5
+            },
+            {
+                type: 'TIU',
+                text: 'Padanan kata: GURU : SEKOLAH = DOKTER : ...',
+                options: ['Pasien', 'Rumah Sakit', 'Obat', 'Suntik'],
+                correct: 1,
+                weight: 5
+            },
+            {
+                type: 'TIU',
+                text: 'Dari 60 siswa, 35 suka matematika, 30 suka fisika, dan 15 suka keduanya. Berapa siswa yang tidak suka keduanya?',
+                options: ['5', '10', '15', '20'],
+                correct: 1,
+                weight: 5
+            },
+            {
+                type: 'TIU',
+                text: 'Jika x = 0,75 dan y = 4/5, maka...',
+                options: ['x > y', 'x < y', 'x = y', 'Tidak dapat ditentukan'],
+                correct: 1,
+                weight: 5
+            },
+            {
+                type: 'TIU',
+                text: 'Deret huruf: A, C, F, J, O, ...<br>Huruf berikutnya adalah?',
+                options: ['S', 'T', 'U', 'V'],
+                correct: 2,
+                weight: 5
+            },
+            {
+                type: 'TIU',
+                text: 'Sebuah persegi panjang memiliki panjang 12 cm dan lebar 8 cm. Berapa kelilingnya?',
+                options: ['20 cm', '40 cm', '48 cm', '96 cm'],
+                correct: 1,
+                weight: 5
+            },
+            {
+                type: 'TIU',
+                text: 'Jika harga 3 buku dan 2 pensil adalah Rp12.000, dan harga 2 buku dan 3 pensil adalah Rp11.000, berapa harga 1 buku?',
+                options: ['Rp2.000', 'Rp2.500', 'Rp3.000', 'Rp3.500'],
+                correct: 2,
+                weight: 5
+            },
+            {
+                type: 'TIU',
+                text: 'Semua bunga harum. Mawar adalah bunga. Anggrek harum. Kesimpulan yang tepat adalah...',
+                options: ['Mawar harum', 'Anggrek bukan bunga', 'Semua yang harum adalah bunga', 'Mawar dan anggrek sama'],
+                correct: 0,
+                weight: 5
+            },
+            {
+                type: 'TIU',
+                text: 'Padanan kata: AIR : HAUS = MAKANAN : ...',
+                options: ['Lapar', 'Kenyang', 'Makan', 'Minum'],
+                correct: 0,
+                weight: 5
+            },
+            {
+                type: 'TIU',
+                text: 'Jika 20% dari x adalah 40, maka nilai x adalah...',
+                options: ['100', '150', '200', '250'],
+                correct: 2,
+                weight: 5
+            },
+            {
+                type: 'TIU',
+                text: 'Deret angka: 1, 1, 2, 3, 5, 8, 13, ...<br>Angka berikutnya adalah?',
+                options: ['18', '19', '20', '21'],
+                correct: 3,
+                weight: 5
+            },
+            {
+                type: 'TIU',
+                text: 'Sebuah kubus memiliki panjang rusuk 5 cm. Berapa volume kubus tersebut?',
+                options: ['25 cm³', '100 cm³', '125 cm³', '150 cm³'],
+                correct: 2,
+                weight: 5
+            },
+            {
+                type: 'TIU',
+                text: 'Lawan kata dari "SUKARELA" adalah...',
+                options: ['Rela', 'Ikhlas', 'Terpaksa', 'Suka'],
+                correct: 2,
+                weight: 5
+            },
+            {
+                type: 'TIU',
+                text: 'Jika 3x + 7 = 22, maka nilai x adalah...',
+                options: ['3', '4', '5', '6'],
+                correct: 2,
+                weight: 5
+            },
+            {
+                type: 'TIU',
+                text: 'Padanan kata: KAKI : SEPATU = TANGAN : ...',
+                options: ['Lengan', 'Sarung tangan', 'Jam', 'Cincin'],
+                correct: 1,
+                weight: 5
+            },
+            {
+                type: 'TIU',
+                text: 'Dari angka 2, 3, 5, 7, 11, 13, ...<br>Angka berikutnya adalah?',
+                options: ['14', '15', '16', '17'],
+                correct: 3,
+                weight: 5
+            },
+            {
+                type: 'TIU',
+                text: 'Sebuah lingkaran memiliki diameter 14 cm (π = 22/7). Berapa luas lingkaran tersebut?',
+                options: ['44 cm²', '88 cm²', '154 cm²', '616 cm²'],
+                correct: 2,
+                weight: 5
+            },
+            {
+                type: 'TIU',
+                text: 'Jika harga beli Rp80.000 dan harga jual Rp100.000, persentase keuntungan adalah...',
+                options: ['20%', '25%', '30%', '40%'],
+                correct: 1,
+                weight: 5
+            },
+            {
+                type: 'TIU',
+                text: 'Semua kucing adalah mamalia. Semua mamalia bernapas dengan paru-paru. Kesimpulan yang tepat adalah...',
+                options: ['Semua kucing bernapas dengan paru-paru', 'Semua yang bernapas dengan paru-paru adalah kucing', 'Semua mamalia adalah kucing', 'Tidak ada kesimpulan yang tepat'],
+                correct: 0,
+                weight: 5
+            },
+            {
+                type: 'TIU',
+                text: 'Padanan kata: BUKU : BACA = RADIO : ...',
+                options: ['Dengar', 'Lihat', 'Sentuh', 'Cium'],
+                correct: 0,
+                weight: 5
+            },
+            {
+                type: 'TIU',
+                text: 'Jarak kota A ke kota B adalah 180 km. Jika ditempuh dengan kecepatan 60 km/jam, berapa jam waktu yang dibutuhkan?',
+                options: ['2 jam', '3 jam', '4 jam', '5 jam'],
+                correct: 1,
+                weight: 5
+            },
+            {
+                type: 'TIU',
+                text: 'Deret angka: 100, 95, 85, 70, 50, ...<br>Angka berikutnya adalah?',
+                options: ['20', '25', '30', '35'],
+                correct: 1,
+                weight: 5
+            },
+            {
+                type: 'TIU',
+                text: 'Sebuah persegi memiliki luas 64 cm². Berapa panjang sisinya?',
+                options: ['6 cm', '7 cm', '8 cm', '9 cm'],
+                correct: 2,
+                weight: 5
+            },
+            {
+                type: 'TIU',
+                text: 'Lawan kata dari "OPTIMIS" adalah...',
+                options: ['Positif', 'Semangat', 'Pesimis', 'Sukacita'],
+                correct: 2,
+                weight: 5
+            },
+            {
+                type: 'TIU',
+                text: 'Jika a = 3, b = 4, dan c = 5, maka nilai dari (a² + b²) adalah...',
+                options: ['c', 'c²', '2c', 'c/2'],
+                correct: 1,
+                weight: 5
+            },
+            {
+                type: 'TIU',
+                text: 'Padanan kata: PESAWAT : BANDARA = KAPAL : ...',
+                options: ['Laut', 'Pelabuhan', 'Sungai', 'Danau'],
+                correct: 1,
+                weight: 5
+            },
+            {
+                type: 'TIU',
+                text: 'Dari 50 orang, 25 suka kopi, 20 suka teh, dan 10 suka keduanya. Berapa orang yang hanya suka kopi?',
+                options: ['10', '15', '20', '25'],
+                correct: 1,
+                weight: 5
+            },
+            {
+                type: 'TIU',
+                text: 'Jika 15% dari sebuah bilangan adalah 30, maka bilangan tersebut adalah...',
+                options: ['150', '180', '200', '220'],
+                correct: 2,
+                weight: 5
+            },
+            {
+                type: 'TIU',
+                text: 'Sebuah segitiga memiliki alas 10 cm dan tinggi 8 cm. Berapa luasnya?',
+                options: ['20 cm²', '30 cm²', '40 cm²', '80 cm²'],
+                correct: 2,
+                weight: 5
+            }
+        ];
+
+        // TKP - 45 Soal (Tes Karakteristik Pribadi)
+        const tkpQuestions = [
+            {
+                type: 'TKP',
+                text: 'Anda sedang mengerjakan tugas penting yang harus selesai hari ini, tiba-tiba teman meminta bantuan untuk mengerjakan tugasnya. Tindakan Anda...',
+                options: [
+                    'Menolak karena tugas sendiri lebih penting',
+                    'Menolong teman dan menunda tugas sendiri',
+                    'Menjelaskan situasi Anda dan menawarkan bantuan jika ada waktu',
+                    'Mengabaikan permintaan teman'
+                ],
+                scores: [3, 2, 5, 1],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Di tempat kerja baru, Anda menemukan prosedur yang tidak efisien. Sikap Anda...',
+                options: [
+                    'Diam saja dan mengikuti prosedur yang ada',
+                    'Langsung mengubah prosedur tanpa izin',
+                    'Mengamati dulu, lalu mengusulkan perbaikan kepada atasan',
+                    'Mengeluh kepada rekan kerja'
+                ],
+                scores: [2, 1, 5, 1],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda membuat kesalahan dalam laporan yang sudah diserahkan ke atasan. Tindakan Anda...',
+                options: [
+                    'Berharap atasan tidak menyadari kesalahan tersebut',
+                    'Segera mengakui kesalahan dan memperbaiki laporan',
+                    'Menunggu diminta perbaikan oleh atasan',
+                    'Menyalahkan kondisi yang membuat Anda salah'
+                ],
+                scores: [1, 5, 2, 1],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Tim Anda gagal mencapai target. Sebagai anggota tim, Anda akan...',
+                options: [
+                    'Menyalahkan anggota tim yang lain',
+                    'Menerima kegagalan sebagai tanggung jawab bersama dan mencari solusi',
+                    'Mencari alasan untuk membela diri',
+                    'Menunggu instruksi dari atasan'
+                ],
+                scores: [1, 5, 2, 3],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Ada konflik antara dua rekan kerja di kantor Anda. Sikap Anda...',
+                options: [
+                    'Tidak ikut campur urusan orang lain',
+                    'Mencoba menjadi penengah dan mencari solusi win-win',
+                    'Memihak salah satu pihak',
+                    'Melaporkan langsung ke atasan'
+                ],
+                scores: [2, 5, 1, 3],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda mendapat tugas mendadak saat akan pulang kerja. Reaksi Anda...',
+                options: [
+                    'Menolak dengan sopan karena sudah waktunya pulang',
+                    'Menerima dengan senang hati dan menyelesaikan tugas',
+                    'Menerima tapi dengan rasa kesal',
+                    'Minta tugas diberikan besok saja'
+                ],
+                scores: [2, 5, 3, 2],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Atasan memberikan kritik keras atas kinerja Anda. Tindakan Anda...',
+                options: [
+                    'Membela diri dan menjelaskan alasannya',
+                    'Menerima kritik dengan lapang dada dan berusaha memperbaiki diri',
+                    'Mengabaikan kritik tersebut',
+                    'Merasa sakit hati dan tidak bersemangat bekerja'
+                ],
+                scores: [3, 5, 1, 1],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda menemukan barang berharga milik rekan kerja yang hilang. Tindakan Anda...',
+                options: [
+                    'Mengambil dan menyimpannya untuk diri sendiri',
+                    'Menjaganya dan segera mengembalikan kepada pemiliknya',
+                    'Meninggalkannya di tempat',
+                    'Memberitahu orang lain bahwa Anda menemukannya'
+                ],
+                scores: [1, 5, 2, 3],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda diminta bekerja sama dengan rekan yang sulit diajak bekerja sama. Sikap Anda...',
+                options: [
+                    'Menolak bekerja sama dengannya',
+                    'Berusaha memahami karakternya dan mencari cara kerja sama yang efektif',
+                    'Minta diganti partner kerjanya',
+                    'Bekerja sendiri saja'
+                ],
+                scores: [1, 5, 2, 2],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Ada perubahan kebijakan di kantor yang tidak sesuai harapan Anda. Tindakan Anda...',
+                options: [
+                    'Menolak mentah-mentah dan protes',
+                    'Menerima dan beradaptasi dengan perubahan',
+                    'Mengeluh di belakang',
+                    'Mengajukan pengunduran diri'
+                ],
+                scores: [1, 5, 2, 1],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda memiliki ide inovatif untuk perbaikan kerja. Tindakan Anda...',
+                options: [
+                    'Menyimpan ide sendiri karena takut ditolak',
+                    'Mengusulkan ide tersebut dengan persiapan matang kepada atasan',
+                    'Menerapkan langsung tanpa izin',
+                    'Menunggu orang lain mengusulkan dulu'
+                ],
+                scores: [2, 5, 2, 1],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Seorang warga masyarakat datang dengan keluhan yang kompleks. Sikap Anda...',
+                options: [
+                    'Menyuruhnya datang lain kali karena sedang sibuk',
+                    'Mendengarkan dengan sabar dan berusaha membantu menyelesaikan',
+                    'Mengarahkan ke instansi lain saja',
+                    'Mendengarkan tapi tidak melakukan tindak lanjut'
+                ],
+                scores: [1, 5, 3, 2],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda melihat rekan kerja melakukan pelanggaran etika. Tindakan Anda...',
+                options: [
+                    'Diam saja karena takut disakiti',
+                    'Menegur langsung dengan sopan',
+                    'Melaporkan ke atasan yang berwenang',
+                    'Ikut-ikutan melakukan pelanggaran'
+                ],
+                scores: [2, 4, 5, 1],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda diberi deadline yang sangat ketat untuk tugas yang berat. Tindakan Anda...',
+                options: [
+                    'Mengeluh dan meminta perpanjangan waktu',
+                    'Mengatur waktu dengan baik dan bekerja keras untuk menyelesaikan',
+                    'Mengerjakan asal-asalan asal selesai',
+                    'Menolak menerima tugas tersebut'
+                ],
+                scores: [2, 5, 1, 1],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda mendapat pujian atas hasil kerja tim, padahal kontribusi Anda kecil. Tindakan Anda...',
+                options: [
+                    'Menerima pujian tersebut dengan bangga',
+                    'Menyebutkan kontribusi anggota tim lain yang lebih besar',
+                    'Diam saja',
+                    'Menolak pujian tersebut'
+                ],
+                scores: [2, 5, 3, 3],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Ada kesalahpahaman antara Anda dan atasan. Tindakan Anda...',
+                options: [
+                    'Membiarkan kesalahpahaman berlarut-larut',
+                    'Mencari waktu yang tepat untuk berbicara jujur dan menyelesaikan masalah',
+                    'Mengabaikan atasan',
+                    'Mengeluh ke rekan kerja lain'
+                ],
+                scores: [1, 5, 1, 2],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda ditugaskan di daerah terpencil dengan fasilitas terbatas. Sikap Anda...',
+                options: [
+                    'Menolak tugas dan meminta penempatan lain',
+                    'Menerima dengan ikhlas dan berusaha memberikan yang terbaik',
+                    'Menerima tapi bekerja setengah-setengah',
+                    'Mengeluh terus-menerus'
+                ],
+                scores: [1, 5, 2, 1],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda memiliki banyak tugas yang harus dikerjakan bersamaan. Tindakan Anda...',
+                options: [
+                    'Mengerjakan semua sekaligus tanpa prioritas',
+                    'Membuat prioritas dan mengerjakan sesuai urgensinya',
+                    'Mengerjakan yang mudah dulu',
+                    'Menyerah dan tidak mengerjakan apa-apa'
+                ],
+                scores: [2, 5, 3, 1],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda melihat rekan kerja baru kesulitan beradaptasi. Tindakan Anda...',
+                options: [
+                    'Mengabaikannya karena itu bukan urusan Anda',
+                    'Menawarkan bantuan dan membimbingnya',
+                    'Menertawakannya',
+                    'Melaporkan ke atasan bahwa dia tidak kompeten'
+                ],
+                scores: [2, 5, 1, 1],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda diminta melakukan tugas di luar job description Anda. Sikap Anda...',
+                options: [
+                    'Menolak dengan tegas',
+                    'Menerima jika memang diperlukan dan bermanfaat untuk pembelajaran',
+                    'Menerima dengan pasif-agresif',
+                    'Minta tambahan gaji dulu'
+                ],
+                scores: [2, 5, 2, 2],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda mendapat informasi penting yang harus disampaikan ke banyak orang. Tindakan Anda...',
+                options: [
+                    'Menunggu orang lain bertanya dulu',
+                    'Mengkomunikasikan secara proaktif dan jelas',
+                    'Menyimpan informasi sendiri',
+                    'Menyebarkan isu yang tidak pasti'
+                ],
+                scores: [3, 5, 1, 1],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda menghadapi situasi yang membuat Anda sangat marah. Tindakan Anda...',
+                options: [
+                    'Melepaskan amarah pada orang di sekitar',
+                    'Mengendalikan emosi dan mencari solusi dengan kepala dingin',
+                    'Menyimpan dendam',
+                    'Mengabaikan masalah'
+                ],
+                scores: [1, 5, 1, 2],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda melihat prosedur yang bisa disederhanakan untuk efisiensi. Tindakan Anda...',
+                options: [
+                    'Tidak peduli karena sudah biasa',
+                    'Menganalisis dan mengusulkan perbaikan kepada atasan',
+                    'Mengubah sendiri tanpa izin',
+                    'Mengeluh bahwa prosedur ribet'
+                ],
+                scores: [2, 5, 2, 1],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda gagal dalam suatu proyek. Tindakan Anda...',
+                options: [
+                    'Menyalahkan keadaan dan orang lain',
+                    'Menganalisis kegagalan, belajar dari kesalahan, dan bangkit kembali',
+                    'Putus asa dan tidak mau mencoba lagi',
+                    'Menutup-nutupi kegagalan'
+                ],
+                scores: [1, 5, 1, 1],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda memiliki perbedaan pendapat dengan atasan. Sikap Anda...',
+                options: [
+                    'Memaksakan pendapat Anda',
+                    'Mendengarkan pendapat atasan dan mengemukakan argumen Anda dengan sopan',
+                    'Menurut saja tanpa berpendapat',
+                    'Membantah dengan keras'
+                ],
+                scores: [1, 5, 3, 1],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda ditolak dalam pengajuan ide. Tindakan Anda...',
+                options: [
+                    'Menyimpan dendam pada yang menolak',
+                    'Menerima keputusan dan mencari cara lain untuk mengembangkan ide',
+                    'Menyerah dan tidak pernah mengusulkan lagi',
+                    'Mengeluh di media sosial'
+                ],
+                scores: [1, 5, 1, 1],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda melihat rekan kerja merasa sedih. Tindakan Anda...',
+                options: [
+                    'Mengabaikannya karena itu urusan pribadi',
+                    'Menanyakan dengan sopan dan menawarkan bantuan jika diperlukan',
+                    'Menertawakannya',
+                    'Menyebarluaskan masalahnya'
+                ],
+                scores: [2, 5, 1, 1],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda diminta bekerja lembur saat weekend. Tindakan Anda...',
+                options: [
+                    'Menolak mentah-mentah',
+                    'Menerima dengan pengertian jika memang penting dan urgent',
+                    'Menerima tapi dengan protes',
+                    'Tidak datang tanpa kabar'
+                ],
+                scores: [2, 5, 3, 1],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda menghadapi tekanan kerja yang tinggi. Tindakan Anda...',
+                options: [
+                    'Menyerah dan mengundurkan diri',
+                    'Mengelola stres dengan baik dan mencari dukungan jika diperlukan',
+                    'Membiarkan stres mengganggu kesehatan',
+                    'Melimpahkan semua tanggung jawab ke orang lain'
+                ],
+                scores: [1, 5, 1, 1],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda memiliki kesempatan untuk mengembangkan diri. Tindakan Anda...',
+                options: [
+                    'Menolak karena sudah nyaman dengan yang ada',
+                    'Mengambil kesempatan tersebut untuk meningkatkan kompetensi',
+                    'Mengambil tapi tidak serius',
+                    'Menganggap itu buang-buang waktu'
+                ],
+                scores: [2, 5, 3, 1],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda melihat diskriminasi di tempat kerja. Tindakan Anda...',
+                options: [
+                    'Diam saja karena bukan urusan Anda',
+                    'Berdiri melawan diskriminasi dan mendukung yang didiskriminasi',
+                    'Ikut-ikutan mendiskriminasi',
+                    'Menertawakan korban'
+                ],
+                scores: [2, 5, 1, 1],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda diminta menjadi pemimpin dalam proyek baru. Sikap Anda...',
+                options: [
+                    'Menolak karena takut gagal',
+                    'Menerima tantangan dan berusaha memberikan yang terbaik',
+                    'Menerima tapi menyalahgunakan kekuasaan',
+                    'Menerima tapi mengerjakan sendiri tanpa melibatkan tim'
+                ],
+                scores: [2, 5, 1, 2],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda mendapat tugas yang tidak Anda kuasai. Tindakan Anda...',
+                options: [
+                    'Menolak tugas tersebut',
+                    'Menerima dan belajar sambil mengerjakan, meminta bantuan jika perlu',
+                    'Mengerjakan asal-asalan',
+                    'Menunggu orang lain menyelesaikannya'
+                ],
+                scores: [2, 5, 1, 1],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda melihat rekan kerja mendapat perlakuan tidak adil. Tindakan Anda...',
+                options: [
+                    'Tidak peduli',
+                    'Membela rekan kerja dan melaporkan ketidakadilan',
+                    'Ikut-ikutan mengucilkan',
+                    'Menertawakannya'
+                ],
+                scores: [2, 5, 1, 1],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda harus bekerja dengan teknologi baru yang belum pernah Anda gunakan. Sikap Anda...',
+                options: [
+                    'Menolak dan meminta tugas lain',
+                    'Antusias belajar dan beradaptasi dengan teknologi baru',
+                    'Menggunakan cara lama saja',
+                    'Mengeluh bahwa teknologi baru sulit'
+                ],
+                scores: [2, 5, 2, 1],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda merasa lelah dengan rutinitas kerja. Tindakan Anda...',
+                options: [
+                    'Mengabaikan tugas dan bermalas-malasan',
+                    'Mencari tantangan baru dan cara kreatif untuk memotivasi diri',
+                    'Mengundurkan diri',
+                    'Mengeluh setiap hari'
+                ],
+                scores: [1, 5, 1, 1],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda mendapat kritik yang tidak membangun dari rekan kerja. Tindakan Anda...',
+                options: [
+                    'Membalas dengan kritik yang lebih keras',
+                    'Mengabaikan kritik yang tidak konstruktif dan fokus pada perbaikan diri',
+                    'Menyimpan dendam',
+                    'Menangis dan putus asa'
+                ],
+                scores: [1, 5, 1, 1],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda melihat atasan melakukan kesalahan. Tindakan Anda...',
+                options: [
+                    'Membicarakan di belakang',
+                    'Menyampaikan dengan sopan dan penuh hormat jika memang perlu',
+                    'Menertawakan di depan umum',
+                    'Mengabaikan karena takut'
+                ],
+                scores: [1, 5, 1, 2],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda diminta untuk melakukan presentasi mendadak. Tindakan Anda...',
+                options: [
+                    'Menolak dengan alasan tidak siap',
+                    'Menerima tantangan dan berusaha memberikan yang terbaik',
+                    'Menerima tapi gugup hingga tidak bisa berbicara',
+                    'Kabur dari ruangan'
+                ],
+                scores: [2, 5, 3, 1],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda menemukan data yang salah dalam laporan atasan. Tindakan Anda...',
+                options: [
+                    'Mengabaikannya karena bukan urusan Anda',
+                    'Menyampaikan dengan sopan dan membantu memperbaiki',
+                    'Menyebarkan ke orang lain bahwa atasan salah',
+                    'Memanfaatkannya untuk menjatuhkan atasan'
+                ],
+                scores: [2, 5, 1, 1],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda menghadapi perubahan besar dalam organisasi. Sikap Anda...',
+                options: [
+                    'Menolak dan mempertahankan status quo',
+                    'Beradaptasi dan membantu orang lain beradaptasi dengan perubahan',
+                    'Mengeluh dan menyebarluaskan kekhawatiran',
+                    'Mengundurkan diri'
+                ],
+                scores: [1, 5, 2, 1],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda merasa kurang dihargai di tempat kerja. Tindakan Anda...',
+                options: [
+                    'Mengundurkan diri tanpa alasan',
+                    'Berkomunikasi dengan atasan dan berusaha menunjukkan kontribusi Anda',
+                    'Bekerja setengah-setengah sebagai protes',
+                    'Mengeluh ke semua orang'
+                ],
+                scores: [1, 5, 1, 1],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda melihat rekan kerja berbohong pada atasan. Tindakan Anda...',
+                options: [
+                    'Ikut-ikutan berbohong',
+                    'Tetap jujur dan mengingatkan rekan kerja untuk jujur',
+                    'Membongkar kebohongannya di depan umum',
+                    'Mengabaikannya'
+                ],
+                scores: [1, 5, 2, 2],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda mendapat tugas yang bertentangan dengan nilai moral Anda. Tindakan Anda...',
+                options: [
+                    'Mengerjakan karena takut dipecat',
+                    'Menolak dengan sopan dan menjelaskan alasannya',
+                    'Mengerjakan dengan terpaksa',
+                    'Melaporkan ke pihak berwenang jika melanggar hukum'
+                ],
+                scores: [2, 5, 2, 4],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda melihat fasilitas umum rusak. Tindakan Anda...',
+                options: [
+                    'Mengabaikannya karena bukan tanggung jawab Anda',
+                    'Melaporkan ke pihak berwenang untuk diperbaiki',
+                    'Merusak lebih parah',
+                    'Menggunakan meski rusak'
+                ],
+                scores: [2, 5, 1, 2],
+                weight: 5
+            },
+            {
+                type: 'TKP',
+                text: 'Anda diminta untuk mengorbankan waktu pribadi demi tugas penting negara. Sikap Anda...',
+                options: [
+                    'Menolak karena waktu pribadi lebih penting',
+                    'Mengorbankan dengan ikhlas demi kepentingan yang lebih besar',
+                    'Menerima tapi mengeluh',
+                    'Minta imbalan yang setimpal'
+                ],
+                scores: [2, 5, 3, 3],
+                weight: 5
+            }
+        ];
+
+        // Gabungkan semua soal
+        questions.push(...twkQuestions, ...tiuQuestions, ...tkpQuestions);
+
+        // State
+        let currentQuestion = 0;
+        let answers = new Array(questions.length).fill(null);
+        let marked = new Array(questions.length).fill(false);
+        let timeLeft = 100 * 60; // 100 menit dalam detik
+        let timerInterval;
+        let examStarted = false;
+
+        // DOM Elements
+        const startScreen = document.getElementById('startScreen');
+        const mainApp = document.getElementById('mainApp');
+        const resultScreen = document.getElementById('resultScreen');
+        const timerEl = document.getElementById('timer');
+        const timerSection = document.getElementById('timerSection');
+        const questionNumEl = document.getElementById('questionNum');
+        const questionTypeEl = document.getElementById('questionType');
+        const questionTextEl = document.getElementById('questionText');
+        const optionsEl = document.getElementById('options');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const markBtn = document.getElementById('markBtn');
+        const currentNumEl = document.getElementById('currentNum');
+        const currentTypeEl = document.getElementById('currentType');
+        const answeredCountEl = document.getElementById('answeredCount');
+        const unansweredCountEl = document.getElementById('unansweredCount');
+        const questionGrid = document.getElementById('questionGrid');
+        const finishModal = document.getElementById('finishModal');
+
+        // Initialize
+        function init() {
+            generateQuestionGrid();
+            updateProgress();
+        }
+
+        function startExam() {
+            examStarted = true;
+            startScreen.style.display = 'none';
+            mainApp.style.display = 'block';
+            loadQuestion(0);
+            startTimer();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    finishExam(true);
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const hours = Math.floor(timeLeft / 3600);
+            const minutes = Math.floor((timeLeft % 3600) / 60);
+            const seconds = timeLeft % 60;
+            
+            if (hours > 0) {
+                timerEl.textContent = `${hours}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            } else {
+                timerEl.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+
+            // Warning jika waktu < 10 menit
+            if (timeLeft < 600) {
+                timerSection.classList.add('timer-warning');
+            }
+        }
+
+        function loadQuestion(index) {
+            currentQuestion = index;
+            const q = questions[index];
+
+            // Update header info
+            questionNumEl.textContent = index + 1;
+            currentNumEl.textContent = index + 1;
+            questionTypeEl.textContent = q.type;
+            currentTypeEl.textContent = q.type;
+            questionTextEl.innerHTML = q.text;
+
+            // Update options
+            optionsEl.innerHTML = '';
+            const labels = ['A', 'B', 'C', 'D'];
+            
+            q.options.forEach((opt, i) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                if (answers[index] === i) {
+                    optionDiv.classList.add('selected');
+                }
+                optionDiv.onclick = () => selectOption(i);
+                
+                optionDiv.innerHTML = `
+                    <div class="option-letter">${labels[i]}</div>
+                    <div class="option-text">${opt}</div>
+                `;
+                optionsEl.appendChild(optionDiv);
+            });
+
+            // Update navigation buttons
+            prevBtn.disabled = index === 0;
+            
+            if (index === questions.length - 1) {
+                nextBtn.innerHTML = 'Selesai →';
+                nextBtn.onclick = finishExam;
+            } else {
+                nextBtn.innerHTML = 'Soal Berikutnya →';
+                nextBtn.onclick = nextQuestion;
+            }
+
+            // Update mark button
+            markBtn.classList.toggle('active', marked[index]);
+
+            // Update grid
+            updateQuestionGrid();
+            updateProgress();
+        }
+
+        function selectOption(optionIndex) {
+            answers[currentQuestion] = optionIndex;
+            loadQuestion(currentQuestion);
+            
+            // Auto next setelah memilih (opsional, bisa dihapus jika tidak diinginkan)
+            // setTimeout(() => {
+            //     if (currentQuestion < questions.length - 1) {
+            //         nextQuestion();
+            //     }
+            // }, 500);
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                loadQuestion(currentQuestion + 1);
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                loadQuestion(currentQuestion - 1);
+            }
+        }
+
+        function toggleMark() {
+            marked[currentQuestion] = !marked[currentQuestion];
+            markBtn.classList.toggle('active', marked[currentQuestion]);
+            updateQuestionGrid();
+        }
+
+        function generateQuestionGrid() {
+            questionGrid.innerHTML = '';
+            for (let i = 0; i < questions.length; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'question-btn';
+                btn.textContent = i + 1;
+                btn.onclick = () => loadQuestion(i);
+                questionGrid.appendChild(btn);
+            }
+        }
+
+        function updateQuestionGrid() {
+            const buttons = questionGrid.querySelectorAll('.question-btn');
+            buttons.forEach((btn, i) => {
+                btn.className = 'question-btn';
+                if (answers[i] !== null) {
+                    btn.classList.add('answered');
+                }
+                if (i === currentQuestion) {
+                    btn.classList.add('current');
+                }
+                if (marked[i]) {
+                    btn.classList.add('marked');
+                }
+            });
+        }
+
+        function updateProgress() {
+            const twkAnswered = answers.slice(0, 30).filter(a => a !== null).length;
+            const tiuAnswered = answers.slice(30, 65).filter(a => a !== null).length;
+            const tkpAnswered = answers.slice(65, 110).filter(a => a !== null).length;
+            const totalAnswered = answers.filter(a => a !== null).length;
+
+            document.getElementById('twkProgress').textContent = `${twkAnswered}/30`;
+            document.getElementById('twkBar').style.width = `${(twkAnswered / 30) * 100}%`;
+
+            document.getElementById('tiuProgress').textContent = `${tiuAnswered}/35`;
+            document.getElementById('tiuBar').style.width = `${(tiuAnswered / 35) * 100}%`;
+
+            document.getElementById('tkpProgress').textContent = `${tkpAnswered}/45`;
+            document.getElementById('tkpBar').style.width = `${(tkpAnswered / 45) * 100}%`;
+
+            answeredCountEl.textContent = `${totalAnswered}/110`;
+            unansweredCountEl.textContent = 110 - totalAnswered;
+        }
+
+        function finishExam(auto = false) {
+            if (!auto) {
+                const answered = answers.filter(a => a !== null).length;
+                document.getElementById('modalAnswered').textContent = answered;
+                document.getElementById('modalUnanswered').textContent = 110 - answered;
+                finishModal.classList.add('active');
+            } else {
+                confirmFinish();
+            }
+        }
+
+        function closeModal() {
+            finishModal.classList.remove('active');
+        }
+
+        function confirmFinish() {
+            clearInterval(timerInterval);
+            finishModal.classList.remove('active');
+            showResults();
+        }
+
+        function showResults() {
+            mainApp.style.display = 'none';
+            resultScreen.style.display = 'block';
+
+            // Hitung skor
+            let twkScore = 0;
+            let tiuScore = 0;
+            let tkpScore = 0;
+
+            // TWK (30 soal, bobot 5, passing grade 65)
+            for (let i = 0; i < 30; i++) {
+                if (answers[i] === questions[i].correct) {
+                    twkScore += questions[i].weight;
+                }
+            }
+
+            // TIU (35 soal, bobot 5, passing grade 80)
+            for (let i = 30; i < 65; i++) {
+                if (answers[i] === questions[i].correct) {
+                    tiuScore += questions[i].weight;
+                }
+            }
+
+            // TKP (45 soal, skoring 1-5, passing grade 166)
+            for (let i = 65; i < 110; i++) {
+                if (answers[i] !== null) {
+                    tkpScore += questions[i].scores[answers[i]];
+                }
+            }
+
+            const totalScore = twkScore + tiuScore + tkpScore;
+            const twkPass = twkScore >= 65;
+            const tiuPass = tiuScore >= 80;
+            const tkpPass = tkpScore >= 166;
+            const allPass = twkPass && tiuPass && tkpPass;
+
+            // Update result header
+            document.getElementById('resultStatus').textContent = allPass ? '🎉' : '⚠️';
+            document.getElementById('resultTitle').textContent = allPass ? 'Selamat, Anda Lulus!' : 'Maaf, Anda Belum Lulus';
+            document.getElementById('resultSubtitle').textContent = allPass 
+                ? 'Anda telah memenuhi passing grade semua kategori tes' 
+                : 'Anda perlu memperbaiki nilai pada kategori yang belum memenuhi passing grade';
+
+            // Score cards
+            const scoreCards = document.getElementById('scoreCards');
+            scoreCards.innerHTML = `
+                <div class="score-card ${twkPass ? 'passed' : 'failed'}">
+                    <div class="score-label">TWK</div>
+                    <div class="score-value">${twkScore}</div>
+                    <div class="score-target">Target: ≥ 65</div>
+                    <span class="score-status ${twkPass ? 'pass' : 'fail'}">${twkPass ? 'LULUS' : 'BELUM LULUS'}</span>
+                </div>
+                <div class="score-card ${tiuPass ? 'passed' : 'failed'}">
+                    <div class="score-label">TIU</div>
+                    <div class="score-value">${tiuScore}</div>
+                    <div class="score-target">Target: ≥ 80</div>
+                    <span class="score-status ${tiuPass ? 'pass' : 'fail'}">${tiuPass ? 'LULUS' : 'BELUM LULUS'}</span>
+                </div>
+                <div class="score-card ${tkpPass ? 'passed' : 'failed'}">
+                    <div class="score-label">TKP</div>
+                    <div class="score-value">${tkpScore}</div>
+                    <div class="score-target">Target: ≥ 166</div>
+                    <span class="score-status ${tkpPass ? 'pass' : 'fail'}">${tkpPass ? 'LULUS' : 'BELUM LULUS'}</span>
+                </div>
+            `;
+
+            // Detail stats
+            const twkCorrect = answers.slice(0, 30).filter((a, i) => a === questions[i].correct).length;
+            const tiuCorrect = answers.slice(30, 65).filter((a, i) => a === questions[i + 30].correct).length;
+            const tkpAnswered = answers.slice(65, 110).filter(a => a !== null).length;
+
+            const timeUsed = 100 * 60 - timeLeft;
+            const minutesUsed = Math.floor(timeUsed / 60);
+            const secondsUsed = timeUsed % 60;
+
+            document.getElementById('resultDetails').innerHTML = `
+                <div class="detail-item">
+                    <span>Total Soal</span>
+                    <span>110 Soal</span>
+                </div>
+                <div class="detail-item">
+                    <span>Soal Terjawab</span>
+                    <span>${answers.filter(a => a !== null).length} Soal</span>
+                </div>
+                <div class="detail-item">
+                    <span>Soal Belum Terjawab</span>
+                    <span>${answers.filter(a => a === null).length} Soal</span>
+                </div>
+                <div class="detail-item">
+                    <span>TWK Benar</span>
+                    <span>${twkCorrect} dari 30 Soal</span>
+                </div>
+                <div class="detail-item">
+                    <span>TIU Benar</span>
+                    <span>${tiuCorrect} dari 35 Soal</span>
+                </div>
+                <div class="detail-item">
+                    <span>TKP Terjawab</span>
+                    <span>${tkpAnswered} dari 45 Soal</span>
+                </div>
+                <div class="detail-item">
+                    <span>Waktu Digunakan</span>
+                    <span>${minutesUsed} menit ${secondsUsed} detik</span>
+                </div>
+                <div class="detail-item">
+                    <span>Total Nilai</span>
+                    <span><strong>${totalScore}</strong></span>
+                </div>
+            `;
+        }
+
+        function restartExam() {
+            // Reset state
+            currentQuestion = 0;
+            answers = new Array(questions.length).fill(null);
+            marked = new Array(questions.length).fill(false);
+            timeLeft = 100 * 60;
+            examStarted = false;
+
+            // Reset UI
+            resultScreen.style.display = 'none';
+            startScreen.style.display = 'flex';
+            timerSection.classList.remove('timer-warning');
+            
+            // Regenerate grid
+            generateQuestionGrid();
+            updateProgress();
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (!examStarted) return;
+            
+            if (e.key === 'ArrowLeft') prevQuestion();
+            if (e.key === 'ArrowRight') nextQuestion();
+            if (e.key >= '1' && e.key <= '4') {
+                selectOption(parseInt(e.key) - 1);
+            }
+        });
+
+        // Initialize
+        init();
+    </script>
+</body>
+</html>
